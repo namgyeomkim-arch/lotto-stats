@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로또 6/45 번호 추천 · 역대 당첨번호 통계</title>
+<meta name="description" content="역대 로또 6/45 당첨번호 통계(출현 빈도, 미출현 기간, 홀짝 비율)를 바탕으로 재미로 번호를 골라보는 무료 도구입니다.">
+<meta property="og:title" content="로또 6/45 번호 추천 · 역대 당첨번호 통계">
+<meta property="og:description" content="역대 당첨번호 통계로 재미로 골라보는 로또 번호. 매주 자동 업데이트.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23f5b800'/%3E%3Ctext x='16' y='21.5' font-size='15' font-weight='700' text-anchor='middle' fill='white' font-family='sans-serif'%3E45%3C/text%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f5f4f0;
+  --surface-1: #ffffff;
+  --surface-2: #f0efeb;
+  --border: #e6e4de;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --text-tertiary: #8a8a8a;
+  --series-1: #257de0;
+  --series-1-hover: #5a9de8;
+  --grid: #ecebe7;
+  --ink-btn: #191919;
+  --ink-btn-text: #ffffff;
+  --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.04);
+  --ball-1: #f5b800; --ball-2: #3fa9e0; --ball-3: #f25f5f; --ball-4: #9a9a9a; --ball-5: #86c232;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #111111;
+    --surface-1: #1b1b1b;
+    --surface-2: #242424;
+    --border: #2d2d2d;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --text-tertiary: #7a7a7a;
+    --series-1: #338ced;
+    --series-1-hover: #63a8f2;
+    --grid: #2a2a2a;
+    --ink-btn: #efefef;
+    --ink-btn-text: #111111;
+    --shadow: none;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 960px; margin: 0 auto; padding: 28px 20px 64px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- header ---------- */
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-mark { display: flex; gap: 3px; }
+.brand-mark i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+h1 { font-size: 20px; font-weight: 700; margin: 0; letter-spacing: -0.02em; }
+.sync { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-secondary); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #2fb36b; display: inline-block; margin-right: 6px; }
+.dot.stale { background: #f2a600; }
+.btn-ghost {
+  border: 1px solid var(--border); background: var(--surface-1); border-radius: 999px;
+  padding: 6px 14px; font-size: 13px; font-weight: 600;
+}
+.btn-ghost:hover { background: var(--surface-2); }
+.btn-ghost:disabled { opacity: .5; cursor: default; }
+
+/* ---------- cards ---------- */
+.card {
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: 20px;
+  padding: 24px; box-shadow: var(--shadow); margin-bottom: 16px;
+}
+.card h2 { font-size: 17px; font-weight: 700; margin: 0 0 4px; letter-spacing: -0.01em; }
+.card .sub { font-size: 13px; color: var(--text-secondary); margin: 0 0 20px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 16px; }
+.grid-3 .card, .grid-2 .card { margin-bottom: 0; }
+@media (max-width: 760px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+
+/* ---------- balls ---------- */
+.ball {
+  --c: var(--ball-1);
+  width: 44px; height: 44px; border-radius: 50%; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 17px; color: #fff; letter-spacing: -0.02em;
+  background: radial-gradient(circle at 34% 28%, rgba(255,255,255,.55) 0, rgba(255,255,255,0) 42%), var(--c);
+  box-shadow: inset 0 -3px 6px rgba(0,0,0,.14), 0 1px 2px rgba(0,0,0,.12);
+  text-shadow: 0 1px 2px rgba(0,0,0,.28);
+  font-variant-numeric: tabular-nums;
+}
+.ball.sm { width: 32px; height: 32px; font-size: 13px; }
+.ball.lg { width: 52px; height: 52px; font-size: 20px; }
+.balls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.plus { color: var(--text-tertiary); font-size: 20px; font-weight: 300; margin: 0 2px; }
+@media (max-width: 520px) {
+  .wrap { padding: 20px 14px 48px; }
+  .card { padding: 20px 16px; border-radius: 18px; }
+  .ball { width: 36px; height: 36px; font-size: 15px; }
+  .ball.lg { width: 34px; height: 34px; font-size: 15px; }
+  .balls { gap: 6px; }
+  .latest .balls { gap: 5px; }
+  .pick { gap: 10px; }
+  .pick-label { width: 14px; }
+  .pick-meta { margin-left: 24px; }
+}
+@keyframes pop { 0% { transform: scale(.3); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+.ball.anim { animation: pop .38s cubic-bezier(.2,.8,.3,1.2) both; }
+@media (prefers-reduced-motion: reduce) { .ball.anim { animation: none; } }
+
+/* ---------- latest draw ---------- */
+.latest { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.latest-meta .round { font-size: 13px; color: var(--text-secondary); }
+.latest-meta .title { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin: 2px 0 0; }
+.latest-prize { font-size: 13px; color: var(--text-secondary); margin-top: 14px; }
+.latest-prize b { color: var(--text-primary); font-weight: 600; }
+
+/* ---------- recommend ---------- */
+.controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 8px; }
+.seg { display: inline-flex; background: var(--surface-2); border-radius: 12px; padding: 4px; gap: 2px; flex-wrap: wrap; }
+.seg button {
+  border: 0; background: transparent; padding: 8px 14px; border-radius: 9px;
+  font-size: 14px; font-weight: 600; color: var(--text-secondary);
+}
+.seg button[aria-pressed="true"] { background: var(--surface-1); color: var(--text-primary); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.seg.small button { padding: 5px 10px; font-size: 13px; }
+.stepper { display: inline-flex; align-items: center; background: var(--surface-2); border-radius: 12px; padding: 4px; }
+.stepper button { border: 0; background: transparent; width: 34px; height: 34px; border-radius: 9px; font-size: 18px; color: var(--text-secondary); }
+.stepper button:hover { background: var(--surface-1); }
+.stepper span { min-width: 64px; text-align: center; font-weight: 600; font-size: 14px; }
+.strategy-desc { font-size: 13px; color: var(--text-secondary); min-height: 20px; margin: 4px 0 20px; }
+.btn-primary {
+  width: 100%; border: 0; border-radius: 14px; padding: 16px; font-size: 16px; font-weight: 700;
+  background: var(--ink-btn); color: var(--ink-btn-text); letter-spacing: -0.01em;
+  transition: transform .08s ease;
+}
+.btn-primary:hover { opacity: .92; }
+.btn-primary:active { transform: scale(.99); }
+.picks { margin-top: 20px; display: flex; flex-direction: column; gap: 4px; }
+.pick { display: flex; align-items: center; gap: 16px; padding: 12px 4px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+.pick:first-child { border-top: 0; }
+.pick-label { width: 22px; font-weight: 700; color: var(--text-tertiary); font-size: 14px; }
+.pick-meta { margin-left: auto; font-size: 12px; color: var(--text-secondary); display: flex; gap: 6px; }
+.chip { background: var(--surface-2); border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+.picks-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+.picks-foot .hint { font-size: 12px; color: var(--text-tertiary); }
+.empty { text-align: center; color: var(--text-tertiary); font-size: 14px; padding: 28px 0 8px; }
+
+/* ---------- chart ---------- */
+.chart-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.chart-head .sub { margin-bottom: 0; }
+.chart-wrap { position: relative; }
+svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
+svg.chart .bar { fill: var(--series-1); pointer-events: none; }
+svg.chart .hit { fill: transparent; outline: none; cursor: default; }
+svg.chart .hit:hover + .bar, svg.chart .hit:focus + .bar, svg.chart .bar.on { fill: var(--series-1-hover); }
+svg.chart .gridline { stroke: var(--grid); stroke-width: 1; }
+svg.chart .axis-text { fill: var(--text-tertiary); font-size: 11px; font-variant-numeric: tabular-nums; }
+svg.chart .ref { stroke: var(--text-secondary); stroke-width: 1.5; stroke-dasharray: 4 4; }
+svg.chart .ref-text { fill: var(--text-secondary); font-size: 11px; font-weight: 600; }
+.tooltip {
+  position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
+  border-radius: 10px; padding: 8px 12px; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.12);
+  white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); opacity: 0; transition: opacity .1s;
+}
+.tooltip.show { opacity: 1; }
+.tooltip strong { font-size: 15px; display: block; font-variant-numeric: tabular-nums; }
+.tooltip span { color: var(--text-secondary); }
+.link-btn { border: 0; background: none; color: var(--text-secondary); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; padding: 0; margin-top: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { padding: 8px 6px; text-align: right; border-bottom: 1px solid var(--border); }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--text-secondary); font-weight: 600; font-size: 12px; }
+.freq-table { display: none; margin-top: 12px; max-height: 320px; overflow: auto; }
+.freq-table.show { display: block; }
+
+/* ---------- number lists ---------- */
+.numlist { display: flex; flex-direction: column; gap: 10px; }
+.numrow { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+.numrow .val { margin-left: auto; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+
+/* ---------- distribution bars ---------- */
+.dist { display: flex; flex-direction: column; gap: 6px; }
+.dist-row { display: grid; grid-template-columns: 74px 1fr 48px; align-items: center; gap: 10px; font-size: 13px; }
+.dist-row .lbl { color: var(--text-secondary); }
+.dist-row .track { height: 14px; background: var(--surface-2); border-radius: 4px; overflow: hidden; }
+.dist-row .fill { height: 100%; background: var(--series-1); border-radius: 0 4px 4px 0; }
+.dist-row .pct { text-align: right; font-variant-numeric: tabular-nums; }
+.dist-note { font-size: 12px; color: var(--text-tertiary); margin-top: 12px; }
+
+/* ---------- insight & backtest ---------- */
+.insight { display: flex; gap: 16px; align-items: flex-start; }
+.insight-icon { width: 40px; height: 40px; border-radius: 12px; background: var(--surface-2); display: flex; align-items: center; justify-content: center; flex: none; font-size: 20px; }
+.insight p { margin: 4px 0 0; color: var(--text-secondary); font-size: 14px; }
+.bt-controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+.bt-result td.best { font-weight: 700; }
+.bt-note { font-size: 13px; color: var(--text-secondary); margin-top: 14px; }
+.spinner { width: 14px; height: 14px; border: 2px solid var(--border); border-top-color: var(--text-primary); border-radius: 50%; display: inline-block; animation: spin .8s linear infinite; vertical-align: -2px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+footer { text-align: center; font-size: 12px; color: var(--text-tertiary); margin-top: 32px; line-height: 1.7; }
+.toast {
+  position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px); opacity: 0;
+  background: var(--ink-btn); color: var(--ink-btn-text); padding: 10px 18px; border-radius: 999px;
+  font-size: 14px; font-weight: 600; transition: all .2s ease; pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <i style="background:var(--ball-1)"></i><i style="background:var(--ball-2)"></i><i style="background:var(--ball-3)"></i>
+      </div>
+      <h1>로또 6/45 번호 추천</h1>
+    </div>
+    <div class="sync">
+      <span id="syncText"><span class="dot"></span>불러오는 중…</span>
+      <button class="btn-ghost" id="updateBtn">업데이트</button>
+    </div>
+  </header>
+
+  <!-- 최신 회차 -->
+  <section class="card">
+    <div class="latest">
+      <div class="latest-meta">
+        <div class="round" id="latestDate">&nbsp;</div>
+        <div class="title" id="latestTitle">&nbsp;</div>
+      </div>
+      <div class="balls" id="latestBalls"></div>
+    </div>
+    <div class="latest-prize" id="latestPrize"></div>
+  </section>
+
+  <!-- 번호 추천 -->
+  <section class="card">
+    <h2 id="recTitle">번호 추천</h2>
+    <p class="sub">역대 당첨번호 통계로 가중치를 주고, 당첨 조합에 흔한 패턴만 골라 추천합니다.</p>
+    <div class="controls">
+      <div class="seg" id="strategySeg" role="group" aria-label="추천 전략">
+        <button data-v="balanced" aria-pressed="true">균형</button>
+        <button data-v="hot" aria-pressed="false">많이 나온 번호</button>
+        <button data-v="cold" aria-pressed="false">오래 안 나온 번호</button>
+        <button data-v="random" aria-pressed="false">완전 무작위</button>
+      </div>
+      <div class="stepper" aria-label="게임 수">
+        <button id="minus" aria-label="게임 수 줄이기">−</button>
+        <span id="countText" class="num">5게임</span>
+        <button id="plus" aria-label="게임 수 늘리기">+</button>
+      </div>
+    </div>
+    <div class="strategy-desc" id="strategyDesc"></div>
+    <button class="btn-primary" id="drawBtn">번호 뽑기</button>
+    <div class="picks" id="picks"><div class="empty">버튼을 누르면 추천 번호가 나옵니다.</div></div>
+    <div class="picks-foot" id="picksFoot" hidden>
+      <span class="hint" id="topWeights"></span>
+      <button class="btn-ghost" id="copyBtn">번호 복사</button>
+    </div>
+  </section>
+
+  <!-- 출현 빈도 차트 -->
+  <section class="card">
+    <div class="chart-head">
+      <div>
+        <h2>번호별 출현 횟수</h2>
+        <p class="sub" id="chartSub"></p>
+      </div>
+      <div class="seg small" id="rangeSeg" role="group" aria-label="기간">
+        <button data-v="all" aria-pressed="true">전체</button>
+        <button data-v="recent" aria-pressed="false">최근 50회</button>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <svg class="chart" id="freqChart" role="img" aria-label="번호별 출현 횟수 막대 차트"></svg>
+      <div class="tooltip" id="tip"></div>
+    </div>
+    <button class="link-btn" id="tableToggle">표로 보기</button>
+    <div class="freq-table" id="freqTable"></div>
+  </section>
+
+  <div class="grid-3">
+    <section class="card">
+      <h2>많이 나온 번호</h2>
+      <p class="sub">전체 기간</p>
+      <div class="numlist" id="hotList"></div>
+    </section>
+    <section class="card">
+      <h2>최근 자주 나온 번호</h2>
+      <p class="sub">최근 50회</p>
+      <div class="numlist" id="recentList"></div>
+    </section>
+    <section class="card">
+      <h2>오래 안 나온 번호</h2>
+      <p class="sub">마지막 출현 후 지난 회차</p>
+      <div class="numlist" id="coldList"></div>
+    </section>
+  </div>
+
+  <div class="grid-2">
+    <section class="card">
+      <h2>홀짝 비율</h2>
+      <p class="sub">역대 당첨 조합 중 비율</p>
+      <div class="dist" id="oddDist"></div>
+    </section>
+    <section class="card">
+      <h2>낮은 번호(1~22) : 높은 번호(23~45)</h2>
+      <p class="sub">역대 당첨 조합 중 비율</p>
+      <div class="dist" id="lowDist"></div>
+      <div class="dist-note" id="patternNote"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="insight">
+      <div class="insight-icon" aria-hidden="true">🎲</div>
+      <div>
+        <h2 id="insightTitle">통계로 보는 진실</h2>
+        <p id="insightText"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 백테스트 -->
+  <section class="card">
+    <h2>추천 전략 검증</h2>
+    <p class="sub">과거 각 회차 직전까지의 데이터만으로 번호를 추천해, 실제 당첨번호와 몇 개가 맞았는지 비교합니다.</p>
+    <div class="bt-controls">
+      <div class="seg small" id="btSeg" role="group" aria-label="검증 기간">
+        <button data-v="100" aria-pressed="false">최근 100회</button>
+        <button data-v="300" aria-pressed="true">최근 300회</button>
+        <button data-v="600" aria-pressed="false">최근 600회</button>
+      </div>
+      <button class="btn-ghost" id="btBtn">검증 실행</button>
+      <span id="btStatus" style="font-size:13px;color:var(--text-secondary)"></span>
+    </div>
+    <div id="btResult"></div>
+  </section>
+
+  <footer>
+    로또는 매 회 독립적인 무작위 추첨입니다. 어떤 조합이든 1등 확률은 <span class="num">1/8,145,060</span>로 같습니다.<br>
+    이 프로그램은 통계를 참고해 재미로 번호를 고르는 도구입니다. 데이터 출처: 동행복권
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="engine.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const STRATEGY_DESC = {
+  balanced: "전체 기간 출현 빈도, 최근 50회 빈도, 오래 안 나온 정도를 골고루 섞어 가중치를 줍니다.",
+  hot: "지금까지 많이 나온 번호와 최근 자주 나오는 번호가 더 잘 뽑히게 합니다.",
+  cold: "마지막으로 나온 지 오래된 번호가 더 잘 뽑히게 합니다.",
+  random: "통계 없이 45개 번호 중 완전히 무작위로 뽑습니다.",
+};
+const STRATEGY_NAME = { balanced: "균형", hot: "많이 나온 번호", cold: "오래 안 나온 번호", random: "완전 무작위" };
+const state = { strategy: "balanced", count: 5, range: "all", btRounds: 300, data: null, picks: [] };
+
+function ballColor(n) {
+  return n <= 10 ? "var(--ball-1)" : n <= 20 ? "var(--ball-2)" : n <= 30 ? "var(--ball-3)" : n <= 40 ? "var(--ball-4)" : "var(--ball-5)";
+}
+function ball(n, size = "", delay = null) {
+  const el = document.createElement("span");
+  el.className = "ball" + (size ? " " + size : "") + (delay !== null ? " anim" : "");
+  el.style.setProperty("--c", ballColor(n));
+  if (delay !== null) el.style.animationDelay = delay + "ms";
+  el.textContent = n;
+  return el;
+}
+function won(amount) {
+  if (!amount) return "-";
+  const eok = Math.floor(amount / 1e8), man = Math.floor((amount % 1e8) / 1e4);
+  return (eok ? eok.toLocaleString() + "억 " : "") + (man ? man.toLocaleString() + "만" : "") + "원";
+}
+function fmtDate(d) { return d.replaceAll("-", "."); }
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2200);
+}
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.statusText);
+  return r.json();
+}
+function segment(id, key, onChange) {
+  $(id).addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    for (const x of $(id).querySelectorAll("button")) x.setAttribute("aria-pressed", x === b ? "true" : "false");
+    state[key] = isNaN(+b.dataset.v) ? b.dataset.v : +b.dataset.v;
+    onChange && onChange();
+  });
+}
+
+/* ---------- 데이터 로드 & 렌더 ---------- */
+async function load() {
+  const d = await api("data.json");
+  state.data = d;
+  const L = d.latest;
+  $("syncText").innerHTML = "";
+  const dot = document.createElement("span"); dot.className = "dot" + (d.stale ? " stale" : "");
+  if (d.mode === "static") {
+    $("updateBtn").hidden = true;
+    dot.className = "dot";
+    $("syncText").append(dot, `${L.round}회까지 반영 · 매주 토요일 밤 자동 업데이트`);
+  } else {
+    $("syncText").append(dot, d.stale ? `새 회차가 있을 수 있어요 · ${L.round}회까지 반영` : `${L.round}회까지 최신`);
+  }
+  $("latestDate").textContent = `${fmtDate(L.date)} 추첨`;
+  $("latestTitle").textContent = `${L.round}회 당첨번호`;
+  const lb = $("latestBalls"); lb.innerHTML = "";
+  L.nums.forEach((n) => lb.append(ball(n, "lg")));
+  const plus = document.createElement("span"); plus.className = "plus"; plus.textContent = "+";
+  lb.append(plus, ball(L.bonus, "lg"));
+  $("latestPrize").innerHTML = "";
+  const parts = [["1등 당첨자 ", `${L.first_winners}명`], [" · 1인당 ", won(L.first_prize)],
+                 [" · 데이터 ", `${d.total.toLocaleString()}회차 (${fmtDate(d.first_date)}~)`]];
+  for (const [a, b] of parts) { $("latestPrize").append(a); const s = document.createElement("b"); s.textContent = b; $("latestPrize").append(s); }
+  $("recTitle").textContent = `${L.round + 1}회 번호 추천`;
+  $("drawBtn").textContent = `${L.round + 1}회 번호 뽑기`;
+  renderChart(); renderLists(); renderDist(); renderInsight();
+}
+
+function renderChart() {
+  const d = state.data, recent = state.range === "recent";
+  const vals = recent ? d.recent_freq : d.freq;
+  const expected = recent ? d.recent_n * 6 / 45 : d.expected;
+  $("chartSub").textContent = recent
+    ? `최근 ${d.recent_n}회 기준 · 번호 하나당 기대값 ${expected.toFixed(1)}회`
+    : `${d.total.toLocaleString()}회차 전체 기준 · 번호 하나당 기대값 ${expected.toFixed(1)}회`;
+
+  const svg = $("freqChart");
+  const W = Math.max(300, svg.parentElement.clientWidth), H = W < 600 ? 220 : 280;
+  const m = { t: 16, r: 46, b: 26, l: 34 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const max = Math.max(...vals, expected);
+  const step = niceStep(max / 4);
+  const yMax = Math.ceil(max / step) * step;
+  const y = (v) => m.t + ih - (v / yMax) * ih;
+  const bw = iw / 45, gap = 2;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const ns = "http://www.w3.org/2000/svg";
+  svg.innerHTML = "";
+  const mk = (tag, attrs, parent = svg) => { const e = document.createElementNS(ns, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.append(e); return e; };
+  for (let v = 0; v <= yMax; v += step) {
+    mk("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), class: "gridline" });
+    mk("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end", class: "axis-text" }).textContent = v;
+  }
+  vals.forEach((v, i) => {
+    const n = i + 1, x = m.l + i * bw + gap / 2, w = bw - gap, top = y(v), base = y(0), r = Math.min(4, w / 2, base - top);
+    const hit = mk("rect", { x: m.l + i * bw, y: m.t, width: bw, height: ih, class: "hit", tabindex: 0, "aria-label": `${n}번 ${v}회` });
+    const bar = mk("path", { class: "bar", d: v > 0
+      ? `M${x},${base} V${top + r} Q${x},${top} ${x + r},${top} H${x + w - r} Q${x + w},${top} ${x + w},${top + r} V${base} Z` : "" });
+    const show = () => showTip(n, v, expected, x + w / 2, top, W);
+    hit.addEventListener("pointerenter", show); hit.addEventListener("focus", show);
+    hit.addEventListener("pointerleave", hideTip); hit.addEventListener("blur", hideTip);
+    if (n === 1 || n % (W < 600 ? 10 : 5) === 0) mk("text", { x: x + w / 2, y: H - 8, "text-anchor": "middle", class: "axis-text" }).textContent = n;
+  });
+  mk("line", { x1: m.l, x2: W - m.r, y1: y(expected), y2: y(expected), class: "ref" });
+  const label = mk("text", { x: W - m.r + 6, y: y(expected) - 3, class: "ref-text" });
+  label.textContent = "기대값";
+  mk("text", { x: W - m.r + 6, y: y(expected) + 11, class: "ref-text" }).textContent = expected.toFixed(1);
+
+  // 표 보기
+  const rows = vals.map((v, i) => ({ n: i + 1, v, dev: (v - expected) / expected * 100 }));
+  const tbl = document.createElement("table");
+  tbl.innerHTML = "<thead><tr><th>번호</th><th>출현 횟수</th><th>기대값 대비</th></tr></thead>";
+  const tb = document.createElement("tbody");
+  for (const r of rows) {
+    const tr = document.createElement("tr");
+    for (const t of [r.n + "번", r.v + "회", (r.dev >= 0 ? "+" : "") + r.dev.toFixed(1) + "%"]) {
+      const td = document.createElement("td"); td.textContent = t; tr.append(td);
+    }
+    tb.append(tr);
+  }
+  tbl.append(tb);
+  $("freqTable").innerHTML = ""; $("freqTable").append(tbl);
+}
+function niceStep(raw) {
+  const p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
+}
+function showTip(n, v, exp, cx, top, W) {
+  const tip = $("tip"), svg = $("freqChart"), scale = svg.clientWidth / W;
+  const dev = (v - exp) / exp * 100;
+  tip.innerHTML = "";
+  const s = document.createElement("strong"); s.textContent = `${v}회`;
+  const sp = document.createElement("span"); sp.textContent = `${n}번 · 기대값 대비 ${dev >= 0 ? "+" : ""}${dev.toFixed(1)}%`;
+  tip.append(s, sp);
+  const left = Math.max(70, Math.min(svg.clientWidth - 70, cx * scale));
+  tip.style.left = left + "px"; tip.style.top = top * scale + "px";
+  tip.classList.add("show");
+}
+function hideTip() { $("tip").classList.remove("show"); }
+
+function numList(el, items, fmt) {
+  el.innerHTML = "";
+  for (const [n, v] of items) {
+    const row = document.createElement("div"); row.className = "numrow";
+    const val = document.createElement("span"); val.className = "val"; val.textContent = fmt(v);
+    row.append(ball(n, "sm"), val); el.append(row);
+  }
+}
+function renderLists() {
+  const d = state.data, idx = (arr) => arr.map((v, i) => [i + 1, v]);
+  numList($("hotList"), idx(d.freq).sort((a, b) => b[1] - a[1]).slice(0, 5), (v) => `${v}회`);
+  numList($("recentList"), idx(d.recent_freq).sort((a, b) => b[1] - a[1]).slice(0, 5), (v) => `${v}회`);
+  numList($("coldList"), idx(d.gaps).sort((a, b) => b[1] - a[1]).slice(0, 5), (v) => `${v}회째 미출현`);
+}
+function dist(el, values, labelFn) {
+  el.innerHTML = "";
+  const max = Math.max(...values);
+  values.forEach((v, k) => {
+    const row = document.createElement("div"); row.className = "dist-row";
+    const l = document.createElement("span"); l.className = "lbl"; l.textContent = labelFn(k);
+    const tr = document.createElement("div"); tr.className = "track";
+    const f = document.createElement("div"); f.className = "fill"; f.style.width = (v / max * 100) + "%"; tr.append(f);
+    const p = document.createElement("span"); p.className = "pct"; p.textContent = v.toFixed(1) + "%";
+    row.append(l, tr, p); el.append(row);
+  });
+}
+function renderDist() {
+  const d = state.data;
+  dist($("oddDist"), d.odd_dist, (k) => `홀${k} : 짝${6 - k}`);
+  dist($("lowDist"), d.low_dist, (k) => `낮${k} : 높${6 - k}`);
+  $("patternNote").textContent = `당첨 조합의 80%는 6개 번호 합계가 ${d.sum_range[0]}~${d.sum_range[1]} 사이이고, ${d.consecutive_pct.toFixed(0)}%는 연속된 번호를 포함합니다.`;
+}
+function renderInsight() {
+  const d = state.data;
+  const sorted = d.freq.map((v, i) => [i + 1, v]).sort((a, b) => b[1] - a[1]);
+  const [hi, lo] = [sorted[0], sorted[44]];
+  $("insightTitle").textContent = d.p > 0.05 ? "번호별 차이는 우연 수준이에요" : "번호별 차이가 다소 큰 편이에요";
+  $("insightText").textContent =
+    `가장 많이 나온 ${hi[0]}번(${hi[1]}회)과 가장 적게 나온 ${lo[0]}번(${lo[1]}회)의 차이는 커 보이지만, ` +
+    `통계 검정(카이제곱, p=${d.p.toFixed(2)}) 결과 ` +
+    (d.p > 0.05 ? "무작위 추첨에서도 충분히 생길 수 있는 차이입니다. 특별히 잘 나오는 번호가 있다는 근거는 없어요."
+                : "균등분포에서 벗어난 차이가 관찰됩니다. 다만 우연일 가능성도 있어요.");
+}
+
+/* ---------- 추천 ---------- */
+async function draw() {
+  const btn = $("drawBtn"); btn.disabled = true;
+  try {
+    const r = LottoEngine.recommend(state.data.draws, state.count, state.strategy);
+    r.strategy = state.strategy;
+    state.picks = r.picks;
+    const box = $("picks"); box.innerHTML = "";
+    r.picks.forEach((p, i) => {
+      const row = document.createElement("div"); row.className = "pick";
+      const lbl = document.createElement("span"); lbl.className = "pick-label"; lbl.textContent = String.fromCharCode(65 + i);
+      const bs = document.createElement("div"); bs.className = "balls";
+      p.nums.forEach((n, j) => bs.append(ball(n, "", i * 60 + j * 55)));
+      const meta = document.createElement("div"); meta.className = "pick-meta";
+      for (const t of [`합계 ${p.sum}`, `홀${p.odd} 짝${6 - p.odd}`, `낮${p.low} 높${6 - p.low}`]) {
+        const c = document.createElement("span"); c.className = "chip num"; c.textContent = t; meta.append(c);
+      }
+      row.append(lbl, bs, meta); box.append(row);
+    });
+    $("picksFoot").hidden = false;
+    $("topWeights").textContent = r.strategy === "random" ? "완전 무작위로 뽑았습니다."
+      : "가중치가 높은 번호: " + r.top.map(([n, w]) => `${n}(×${w.toFixed(2)})`).join(", ");
+  } catch (e) { toast("추천 실패: " + e.message); }
+  btn.disabled = false;
+}
+function copyPicks() {
+  const round = state.data.latest.round + 1;
+  const text = `${round}회 추천 번호 (${STRATEGY_NAME[state.strategy]})\n` +
+    state.picks.map((p, i) => `${String.fromCharCode(65 + i)}: ${p.nums.join(", ")}`).join("\n");
+  (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject())
+    .then(() => toast("번호를 복사했어요"))
+    .catch(() => { prompt("아래 내용을 복사하세요", text); });
+}
+
+/* ---------- 업데이트 ---------- */
+async function update() {
+  const b = $("updateBtn"); b.disabled = true; b.innerHTML = '<span class="spinner"></span>';
+  try {
+    const r = await api("/api/update", { method: "POST" });
+    toast(r.message);
+    if (r.ok) await load();
+  } catch (e) { toast("업데이트 실패: " + e.message); }
+  b.disabled = false; b.textContent = "업데이트";
+}
+
+/* ---------- 백테스트 ---------- */
+async function backtest() {
+  const b = $("btBtn"); b.disabled = true;
+  $("btStatus").innerHTML = '<span class="spinner"></span> 계산 중… (수십 초 걸릴 수 있어요)';
+  try {
+    const pre = state.data.backtest && state.data.backtest[String(state.btRounds)];
+    const r = pre || await api(`/api/backtest?rounds=${state.btRounds}&count=5`);
+    const rows = [...Object.entries(r.strategies).map(([k, v]) => [STRATEGY_NAME[k], v]), ["이론값 (무작위)", r.theory]];
+    const tbl = document.createElement("table"); tbl.className = "bt-result";
+    tbl.innerHTML = "<thead><tr><th>전략</th><th>평균 맞힌 개수</th><th>3개 이상 (5등+)</th><th>4개 이상 (4등+)</th></tr></thead>";
+    const tb = document.createElement("tbody");
+    for (const [name, v] of rows) {
+      const tr = document.createElement("tr");
+      [name, v.avg.toFixed(2) + "개", v.ge3.toFixed(2) + "%", v.ge4.toFixed(2) + "%"].forEach((t, i) => {
+        const td = document.createElement("td"); td.textContent = t;
+        tr.append(td);
+      });
+      tb.append(tr);
+    }
+    tbl.append(tb);
+    const note = document.createElement("p"); note.className = "bt-note";
+    note.textContent = (pre ? "미리 계산해 둔 결과입니다. " : "") + `${r.from}~${r.to}회, 회차마다 전략별 5게임씩 총 ${r.games.toLocaleString()}게임을 검증했습니다. ` +
+      `이 표본에서 '3개 이상' 비율은 우연만으로도 ±${r.margin_ge3.toFixed(2)}%p 정도 오르내립니다. ` +
+      `전략 간 차이가 이보다 작다면 실력 차이가 아니라 운의 차이입니다.`;
+    $("btResult").innerHTML = ""; $("btResult").append(tbl, note);
+    $("btStatus").textContent = "";
+  } catch (e) { $("btStatus").textContent = "검증 실패: " + e.message; }
+  b.disabled = false;
+}
+
+/* ---------- 이벤트 ---------- */
+segment("strategySeg", "strategy", () => { $("strategyDesc").textContent = STRATEGY_DESC[state.strategy]; });
+segment("rangeSeg", "range", renderChart);
+segment("btSeg", "btRounds");
+$("strategyDesc").textContent = STRATEGY_DESC.balanced;
+const setCount = (c) => { state.count = Math.max(1, Math.min(10, c)); $("countText").textContent = state.count + "게임"; };
+$("minus").onclick = () => setCount(state.count - 1);
+$("plus").onclick = () => setCount(state.count + 1);
+$("drawBtn").onclick = draw;
+$("copyBtn").onclick = copyPicks;
+$("updateBtn").onclick = update;
+$("btBtn").onclick = backtest;
+$("tableToggle").onclick = () => {
+  const t = $("freqTable"); t.classList.toggle("show");
+  $("tableToggle").textContent = t.classList.contains("show") ? "표 닫기" : "표로 보기";
+};
+let _rz; window.addEventListener("resize", () => { clearTimeout(_rz); _rz = setTimeout(() => state.data && renderChart(), 120); });
+load().catch((e) => { $("syncText").textContent = "데이터를 불러오지 못했습니다: " + e.message; });
+</script>
+</body>
+</html>
